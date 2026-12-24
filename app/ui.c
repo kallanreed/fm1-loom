@@ -3074,6 +3074,37 @@ static void button_down(int b)
     if (b == B_PLAY)
         play_press();
 }
+static int brush_from_step(int w)                /* cell w's notes are the brush (what the next steps tapped write): how many, 0 none */
+{
+    const int trk = sel_trk();
+    const step_t *st = pst(tpat(trk), step_shown(w));
+    char t[40], *e = t;
+    int n = 0;
+    for (int i = 0; i < SN && st->note[i]; i++)
+        ui.rem[i] = st->note[i], n++;
+    if (!n)
+        return 0;
+    ui.nrem = (uint8_t)n;
+    t[0] = 0;
+    for (int i = 0; i < n; i++) {
+        if (i)
+            *e++ = ' ', *e = 0;
+        e = note_name(ui.rem[i], e);
+    }
+    say("BRUSH", t);
+    return n;
+}
+static void brush_pick(int w)                    /* SAVE over a held step: its notes are the brush, else a word on why not
+                                                  * (a kit's, another page's: nothing) */
+{
+    const int trk = sel_trk();
+    if (ui.page != P_STEPS || !is_seqt(trk) || is_drum(trk))
+        return;
+    if (is_aux(trk) || pl_type(trk) == PL_RAND)
+        say("BRUSH", "not on this track");
+    else if (!brush_from_step(w))
+        say("BRUSH", "step has no notes");
+}
 static void button_up(int b)
 {
     if (lst.open && b == PAGE_BTN[page_group(ui.page)].btn && b != B_HOME) {
@@ -3120,6 +3151,11 @@ static void button_up(int b)
     case B_SAVE:
         if (lst.open && lst.bt && !ui.ask && lst.n && lst.row[lst.sel].id == A_BT_DEV) {   /* (a device: connect) */
             list_sel();
+            break;
+        }
+        if (ui.held) {                           /* SAVE over a held step saves the step (brush_pick); never the project */
+            brush_pick(ui.held_first);
+            ui.held_used = 1;
             break;
         }
         if (proj_slot >= NPROJ)                  /* no slot yet: the one SAVE TO shows (asked if it holds another) */

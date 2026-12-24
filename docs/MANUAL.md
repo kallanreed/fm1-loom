@@ -188,6 +188,8 @@ Press **SEQ** to write a track's patterns. The 16 cells are one bar, and the whi
 
 Hold **SEQ** and play the note or chord you want. Let go, and press white keys to write it on those steps. Press a step again to clear it. The line above the cells shows what a press will write. If you write past the end of the pattern, the pattern grows to fit.
 
+To copy a step's notes, hold the step and press **SAVE**. The screen shows the notes, and the steps you press next write them. A chord copies whole. Drum tracks don't copy this way.
+
 On a drum track, press a black key to choose the sound, then press white keys.
 
 To play along without writing anything, tap **SEQ**. The keys now play the track while the steps stay on screen, and **SEQ** blinks. Tap it again to go back to writing steps.
@@ -1421,6 +1423,7 @@ The backup page saves projects 1 to 3, your presets and your kits. Projects 4 to
 | stop every sound | Hold **SEL** and press **PLAY**. <!-- hint: hold SEL; press PLAY --> |
 | write a beat | Press **SEQ**. Press a black key for the sound, then white keys for the steps. <!-- hint: press SEQ; black 1; white 1,5,9,13 --> |
 | write a note or a chord | On Steps, hold **SEQ** and play it. Let go and press a step. <!-- hint: hold SEQ; white 3,5,7 --> |
+| copy a step's notes | Hold the step and press **SAVE**. Then press the steps to write them on. <!-- hint: hold white 3; press SAVE --> |
 | play along with the steps | On Steps, tap **SEQ**. Tap it again to go back. <!-- hint: press SEQ --> |
 | make a note longer | Hold its step and press a later one. <!-- hint: white 1,5 --> |
 | change a step's note | Hold the step and turn **KNOB 4**. <!-- hint: turn KNOB 4; white 5 --> |
