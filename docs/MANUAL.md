@@ -210,7 +210,7 @@ You can do more while you hold a step:
 - Press a later white key to stretch the note to that step. A line under the cells shows how far it reaches.
 - Press **OCT−** or **OCT+** to move the step left or right.
 - Press a black key on a drum track to add another sound, or take it off.
-- Tap **SEQ** to replace its notes. Play the new chord, then tap **SEQ** again.
+- Tap **SEQ** to edit its chord. Each white or black key you press adds its note, and pressing it again takes it off, so you can build a chord across octaves one key at a time. A step holds four notes. Tap **SEQ** again when you're done. A chord played on a MIDI keyboard replaces the step's notes instead.
 - Press **SEL** to see its notes, remove one, clear the step, or copy it. To paste, hold another step, press **SEL** and choose PASTE STEP.
 
 To edit several steps at once, hold the first one, press the others, and turn a knob.

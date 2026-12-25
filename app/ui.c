@@ -1976,12 +1976,54 @@ static void step_rec_key_up(void)
     if (ui.srec_down && !--ui.srec_down)
         step_rec_move(1);
 }
-/* chord mode (a step held, SEQ tapped to turn it on): the keys write the chord onto chord_held's steps instead
- * of playing or picking a step (a drum track already toggles its sounds with the held step's black keys: this
- * is melodic tracks only) - on, even past the step's own release, until SEQ turns it off. A fresh group of keys
- * (none of this chord's still down) replaces the notes the steps held (not their length, tricks, nudge or
- * locks: this edits an existing step, unlike step record's brand-new one); held together, they all land on it */
-static void step_chord_key(int v)
+static int notes_toggle(uint8_t *nt, int v)      /* nt (SN notes, the used ones first) with v's note off, or on; 0: full */
+{
+    int n = 0, at = -1;
+    for (; n < SN && nt[n]; n++)
+        if (nt[n] == v)
+            at = n;
+    if (at >= 0) {
+        for (int i = at; i < n - 1; i++)
+            nt[i] = nt[i + 1];
+        nt[n - 1] = 0;
+    } else if (n < SN)
+        nt[n] = (uint8_t)v;
+    else
+        return 0;
+    return 1;
+}
+/* chord mode (a step held, SEQ tapped to turn it on): the device's keys toggle each note in the chord of chord_held's steps
+ * instead of playing or picking a step (a drum track already toggles its sounds with the held step's black keys:
+ * this is melodic tracks only) - on, even past the step's own release, until SEQ turns it off. The first of the
+ * steps (the one the screen shows) says whether the note goes on or off, and every held step then takes that
+ * chord, replacing its notes (not its length, tricks, nudge or locks: this edits an existing step, unlike step
+ * record's brand-new one) */
+static void step_chord_key(int v)                /* a device key: its note on or off in the held steps' chord */
+{
+    const int trk = sel_trk();
+    uint8_t nt[SN];
+    if (!is_seqt(trk) || is_drum(trk) || v <= 0 || v > 127 || !ui.chord_held)
+        return;
+    memcpy(nt, chord_step(trk, __builtin_ctz(ui.chord_held))->note, sizeof nt);   /* (the lowest: the one shown) */
+    if (!notes_toggle(nt, v)) {
+        say("CHORD", "full");
+        return;
+    }
+    undo_pat(trk, ui.chord_pat % NPATT, UNDO_RUN_MS);
+    for (int i = 0; i < 16; i++)
+        if (ui.chord_held >> i & 1u) {
+            step_t *st = chord_step(trk, i);
+            memcpy(st->note, nt, sizeof nt);
+            if (!st->vel)
+                st->vel = 100;
+        }
+    ui.held_used = 1;
+    mark_dirty();
+}
+
+/* the same from external MIDI, which plays a chord at once: a fresh group of notes (none of this chord's still down)
+ * replaces the notes the steps held, and notes held together all land on them (step_chord_key_up counts them off) */
+static void step_chord_midi(int v)
 {
     int trk = sel_trk();
     if (!is_seqt(trk) || is_drum(trk) || v <= 0 || v > 127)
@@ -2895,8 +2937,6 @@ static void key_up(int k)
         break;
     case KM_STEPCHORD:
         engine_key(trk, ui.knote[k], 0, 0);
-        if (!ui.chord_pool)
-            step_chord_key_up();
         break;
     case KM_STEP: {
         int w = ordinal(WHITE_K, 16, k);
@@ -7020,10 +7060,10 @@ static void input(void)
                     ui.chord_pat = (uint8_t)cur_pat(sel_trk());
                     ui.chord_pool = (uint8_t)(pl_type(sel_trk()) == PL_RAND);
                 }
+                ui.chord_down = 0;
                 ui.chordmode = (uint8_t)!ui.chordmode;
                 if (!ui.chordmode)
                     ui.chord_pool = 0;
-                ui.chord_down = 0;
                 say_bb(ui.chord_pool ? S_POOL : S_CHORD_2, ui.chordmode ? S_ON_2 : S_OFF);
                 ui.held_used = 1;
                 ui.touched = -1;

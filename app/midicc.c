@@ -193,7 +193,7 @@ static void key_midi(int ch, int note, int on, int vel)
         if (ui.chord_pool)
             pool_toggle(trk, ui.chord_pat % NPATT, note % 12);
         else
-            step_chord_key(note);
+            step_chord_midi(note);
         return;
     }
     if (!is_drum(trk) && !(*m & MD_MEM)) {
