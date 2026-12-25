@@ -397,8 +397,8 @@ static struct {
     uint8_t chord_bar, chord_pat;
     uint8_t chord_pool;                              /* chord mode on a random track: the keys pick the pattern's
                                                       * pool (pattern.h LANE_POOL), not a step's chord */
-    uint8_t chord_down;                              /* chord mode: the chord's keys still down (0: the next key
-                                                      * starts a fresh chord, replacing the held steps' notes) */
+    uint8_t chord_down;                              /* chord mode over MIDI: the chord's notes still down (0: the next
+                                                      * note starts a fresh chord, replacing the held steps' notes) */
     uint16_t wv_held, wv_latched;                    /* the WEAVE track's keys: the tracks woven now (seq.wv_live) */
     uint16_t wv_last;                                /* the tracks last woven by a key: what a tapped WEAVE step takes */
     uint8_t wv_step;                                 /* WEAVE's Steps: the step held (0xFF none) */
